@@ -1,6 +1,7 @@
 use std::fs::File;
 use std::io::prelude::*;
 
+use libc::O_DIRECTORY;
 use libredox::Fd;
 use nix::unistd::ForkResult;
 use redox_scheme::scheme::Op;
@@ -130,6 +131,27 @@ pub fn simple_file_io_bench(results: &mut BenchResults) {
     // TODO: track ticks spent in read vs in write?
     results.add_metric(
         "simple_file_io_bench.ticks_per_iter",
+        (t2 - t1) as f64 / count as f64,
+    );
+}
+
+/// Repeatedly opens and closes some file, to measure the overhead of creating/destroying/moving
+/// capabilities.
+// TODO: include sendfd
+pub fn open_close_bench(results: &mut BenchResults) {
+    let count = std::env::var("ACID_IPC_ITERATIONS")
+        .ok()
+        .and_then(|s| s.parse().ok())
+        .unwrap_or(128 * 1024);
+
+    let t1 = results.rdtsc();
+    for _ in 0..count {
+        let fd = Fd::open("/scheme/logging", O_DIRECTORY, 0).expect("failed to open");
+        drop(fd);
+    }
+    let t2 = results.rdtsc();
+    results.add_metric(
+        "open_close_bench.ticks_per_iter",
         (t2 - t1) as f64 / count as f64,
     );
 }
