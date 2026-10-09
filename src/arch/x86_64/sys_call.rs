@@ -5,13 +5,16 @@ use std::{os::unix::thread::JoinHandleExt, time::Duration};
 /// Test (checking that it's harmless) or more importantly a benchmark, checking the shortest
 /// achievable lower bound on syscall latency.
 pub fn invalid_syscall<const P2ITER: u32>(results: &mut crate::BenchResults) {
+    let num_iters = std::env::var("ACID_SYSCALL_ITERATIONS")
+        .ok()
+        .and_then(|s| s.parse::<u32>().ok())
+        .unwrap_or(1_u32 << P2ITER);
     let before = unsafe { x86::time::rdtscp() };
 
     // TODO: Support deeper syscalls, like reading O_NONBLOCK from an empty pipe.
     unsafe {
         core::arch::asm!("
             mov edx, 1337 // invalid syscall
-            mov edi, 1 << {P2ITER} // iteration count
 
             .p2align 6
 
@@ -22,10 +25,11 @@ pub fn invalid_syscall<const P2ITER: u32>(results: &mut crate::BenchResults) {
             .endr
             dec edi
             jnz 2b
-        ", out("edx") _, out("edi") _, out("ecx") _, out("r11") _, out("eax") _, P2ITER = const P2ITER);
+        ", out("edx") _, inout("edi") num_iters => _, out("ecx") _, out("r11") _, out("eax") _);
+        // TODO: also need to clobber xmm registers
     }
     let total_ticks = unsafe { x86::time::rdtscp() } - before;
-    let total_iters = 15 << P2ITER;
+    let total_iters = 15 * num_iters;
     let ticks_per_iter = (total_ticks as f64) / (total_iters as f64);
     println!("Ticks per iteration: {ticks_per_iter}");
     results.add_metric("invalid_syscall.ticks_per_syscall", ticks_per_iter);
