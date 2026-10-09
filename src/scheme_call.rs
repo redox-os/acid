@@ -10,6 +10,7 @@ use syscall::error::{Error, Result};
 use syscall::error::{EINVAL, ENOENT};
 use syscall::flag::MapFlags;
 use syscall::schemev2::NewFdFlags;
+use syscall::CallFlags;
 
 use crate::daemon::Daemon;
 
@@ -95,17 +96,7 @@ pub fn scheme_call() {
     let mut data_buf: [u8; 1] = [3];
     let metadata_buf: [u64; 1] = [7];
 
-    let code = unsafe {
-        syscall::syscall5(
-            syscall::SYS_CALL,
-            fd,
-            data_buf.as_mut_ptr() as usize,
-            data_buf.len(),
-            metadata_buf.len(),
-            metadata_buf.as_ptr() as usize,
-        )
-        .unwrap()
-    };
+    let code = syscall::call_rw(fd, &mut data_buf, CallFlags::empty(), &metadata_buf).unwrap();
     assert_eq!(code, 1337);
     assert_eq!(data_buf[0], 10);
 
@@ -115,18 +106,13 @@ pub fn scheme_call() {
     let mut data_buf: [u8; 1] = [3];
     let metadata_buf: [u64; 1] = [7];
 
-    let code = unsafe {
-        syscall::syscall6(
-            syscall::SYS_CALL,
-            fds.as_ptr() as usize,
-            data_buf.as_mut_ptr() as usize,
-            data_buf.len(),
-            metadata_buf.len() | syscall::CallFlags::MULTIPLE_FDS.bits(),
-            metadata_buf.as_ptr() as usize,
-            fds.len() * core::mem::size_of::<usize>(),
-        )
-        .unwrap()
-    };
+    let code = syscall::call_rw(
+        &fds[..],
+        &mut data_buf,
+        CallFlags::MULTIPLE_FDS,
+        &metadata_buf,
+    )
+    .unwrap();
     assert_eq!(code, 1337);
     assert_eq!(data_buf[0], 10);
 
