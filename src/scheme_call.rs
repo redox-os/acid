@@ -35,16 +35,14 @@ impl SchemeSync for SchemeTestCall {
     ) -> Result<OpenResult> {
         println!("CALLED SYS_OPEN, path {path}");
         let number = if path == Self::FILE_NAME { 1 } else { 0 };
-        Ok(OpenResult::ThisScheme {
-            number,
-            flags: NewFdFlags::empty(),
-        })
+        Ok(OpenResult::this_scheme(number, NewFdFlags::empty()))
     }
     fn call(
         &mut self,
         id: usize,
         payload: &mut [u8],
         metadata: &[u64],
+        _cap_rights: syscall::flag::CapRights,
         _ctx: &CallerCtx, // Only pid and id are correct here, uid/gid are not used
     ) -> Result<usize> {
         println!("CALLED SYS_CALL, ID {id} payload {payload:?} metadata {metadata:?}");
@@ -57,6 +55,7 @@ impl SchemeSync for SchemeTestCall {
         ids: &[usize],
         payload: &mut [u8],
         metadata: &[u64],
+        _cap_rights: syscall::flag::CapRights,
         _ctx: &CallerCtx, // Only pid and id are correct here, uid/gid are not used
     ) -> Result<usize> {
         println!("CALLED SYS_CALL, ID {ids:?} payload {payload:?} metadata {metadata:?}");
@@ -109,7 +108,7 @@ pub fn scheme_call() {
     let code = syscall::call_rw(
         &fds[..],
         &mut data_buf,
-        CallFlags::MULTIPLE_FDS,
+        CallFlags::MULTIPLE_FDS2,
         &metadata_buf,
     )
     .unwrap();
@@ -148,10 +147,7 @@ impl SchemeSync for SchemeTestRelpathat {
     ) -> Result<OpenResult> {
         println!("CALLED SYS_OPEN, path {path}");
         let number = if path == Self::FILE_NAME { 1 } else { 0 };
-        Ok(OpenResult::ThisScheme {
-            number,
-            flags: NewFdFlags::empty(),
-        })
+        Ok(OpenResult::this_scheme(number, NewFdFlags::empty()))
     }
     fn relpathat(
         &mut self,
@@ -223,10 +219,7 @@ impl SchemeSync for SchemeTestHeadTail {
         _fcntl_flags: u32,
         _ctx: &CallerCtx,
     ) -> Result<OpenResult> {
-        Ok(OpenResult::ThisScheme {
-            number: 0,
-            flags: Default::default(),
-        })
+        Ok(OpenResult::this_scheme(0, Default::default()))
     }
     fn read(
         &mut self,
@@ -411,7 +404,7 @@ impl SchemeSync for RedirectScheme {
         _ctx: &CallerCtx,
     ) -> Result<OpenResult> {
         let fd = libredox::call::open(path, (flags as i32) | O_CLOEXEC, 0).unwrap();
-        Ok(OpenResult::OtherScheme { fd })
+        Ok(OpenResult::other_scheme(fd))
     }
 }
 struct DupScheme;
@@ -430,10 +423,7 @@ impl SchemeSync for DupScheme {
         if !path.is_empty() {
             return Err(Error::new(ENOENT));
         }
-        Ok(OpenResult::ThisScheme {
-            number: 0,
-            flags: NewFdFlags::empty(),
-        })
+        Ok(OpenResult::this_scheme(0, NewFdFlags::empty()))
     }
     fn dup(&mut self, _old_id: usize, buf: &[u8], _ctx: &CallerCtx) -> Result<OpenResult> {
         let fd = libredox::call::open(
@@ -442,7 +432,7 @@ impl SchemeSync for DupScheme {
             0,
         )
         .unwrap();
-        Ok(OpenResult::OtherScheme { fd })
+        Ok(OpenResult::other_scheme(fd))
     }
 }
 
@@ -481,8 +471,8 @@ pub fn cross_scheme_link() {
     assert_eq!(buf1, data);
     assert_eq!(buf2, data);
 
-    let _ = syscall::unlinkat(0, ":redirect", 0);
-    let _ = syscall::unlinkat(0, ":dup", 0);
+    let _ = libredox::call::unlinkat(0, ":redirect", 0);
+    let _ = libredox::call::unlinkat(0, ":dup", 0);
 }
 
 //

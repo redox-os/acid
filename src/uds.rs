@@ -1271,7 +1271,8 @@ pub mod dgram_msghdr_tests {
 
         assert_eq!(received_fds.len(), 2);
         for fd in received_fds.iter() {
-            let flags = libredox::call::fcntl(*fd as usize, syscall::F_GETFD, 0).unwrap();
+            let flags =
+                libredox::call::fcntl(*fd as usize, libredox::flag::F_GETFD as usize, 0).unwrap();
             assert_eq!(
                 flags & libredox::flag::O_CLOEXEC as usize,
                 libredox::flag::O_CLOEXEC as usize
@@ -1798,7 +1799,8 @@ pub mod stream_msghdr_tests {
 
         assert_eq!(received_fds.len(), 2);
         for fd in received_fds.iter() {
-            let flags = libredox::call::fcntl(*fd as usize, syscall::F_GETFD, 0).unwrap();
+            let flags =
+                libredox::call::fcntl(*fd as usize, libredox::flag::F_GETFD as usize, 0).unwrap();
             assert_eq!(
                 flags & libredox::flag::O_CLOEXEC as usize,
                 libredox::flag::O_CLOEXEC as usize

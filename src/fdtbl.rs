@@ -226,7 +226,7 @@ fn test_manual_alloc_to_occupied_slot_fails_with_eexist() -> Result<()> {
     let obstacle_fd = prepare_fd_to_send("obstacle")?;
     let target_slot = 150 | UPPER_FDTBL_TAG;
     println!("  -> Placing an obstacle FD at slot {}", target_slot);
-    libredox::call::dup2(obstacle_fd, target_slot, &[])?;
+    libredox::call::dup2(obstacle_fd, target_slot)?;
 
     let failing_fd = prepare_fd_to_send("should_fail_eexist")?;
     send_fds(sender, &[failing_fd])?;

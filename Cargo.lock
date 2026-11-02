@@ -120,15 +120,14 @@ dependencies = [
 
 [[package]]
 name = "libc"
-version = "0.2.180"
+version = "0.2.191"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "bcc35a38544a891a5f7c865aca548a982ccb3b8650a5b06d0fd33a10283c56fc"
+checksum = "65cd87c9a6d60536580b316ad985726104730a5151c99845f2490428ef91240a"
 
 [[package]]
 name = "libredox"
-version = "0.1.18"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c943259e342f1e06ff2da7a83eabdfe7f92ce10262688dbf1895ff0b3e6e4652"
+version = "0.2.1"
+source = "git+https://gitlab.redox-os.org/Ibuki.O/libredox.git?branch=fdtype#ee9bde5b6772cfbd6397ef9a1ad5eec19759cfec"
 dependencies = [
  "bitflags 2.13.1",
  "libc",
@@ -147,9 +146,9 @@ dependencies = [
 
 [[package]]
 name = "nix"
-version = "0.29.0"
+version = "0.31.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "71e2746dc3a24dd78b3cfcb7be93368c6de9963d30f43a6a73998a9cf4b17b46"
+checksum = "cf20d2fde8ff38632c426f1165ed7436270b44f199fc55284c38276f9db47c3d"
 dependencies = [
  "bitflags 2.13.1",
  "cfg-if",
@@ -189,9 +188,9 @@ checksum = "f8dcc9c7d52a811697d2151c701e0d08956f92b0e24136cf4cf27b57a6a0d9bf"
 
 [[package]]
 name = "rand"
-version = "0.10.2"
+version = "0.10.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c7f5fa3a058cd35567ef9bfa5e75732bee0f9e4c55fa90477bef2dfcdbc4be80"
+checksum = "65c9fb96cbc91e3478eaae79a69fcd3f1ae4ad052e471fe6732fff548984b4af"
 dependencies = [
  "chacha20",
  "getrandom",
@@ -215,8 +214,8 @@ dependencies = [
 
 [[package]]
 name = "redox-scheme"
-version = "0.11.4"
-source = "git+https://gitlab.redox-os.org/redox-os/redox-scheme.git?rev=40c32c08#40c32c086c47ae85216cb887c9b9ae5a590c7dc8"
+version = "0.12.1"
+source = "git+https://gitlab.redox-os.org/Ibuki.O/redox-scheme.git?branch=fdtype#4e3ed495ce328d36c27eedaebb6214f35f7cf368"
 dependencies = [
  "libredox",
  "redox_syscall",
@@ -224,9 +223,8 @@ dependencies = [
 
 [[package]]
 name = "redox_syscall"
-version = "0.9.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c5102a6aaa05aa011a238e178e6bca86d2cb56fc9f586d37cb80f5bca6e07759"
+version = "0.10.1"
+source = "git+https://gitlab.redox-os.org/Ibuki.O/kernel.git?branch=fdtype#6abd55448bbe246f5b80257b51cd98da55cedc1e"
 dependencies = [
  "bitflags 2.13.1",
 ]
