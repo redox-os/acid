@@ -15,6 +15,7 @@ mod daemon;
 mod scheme_call;
 
 mod arch;
+mod cap_rights;
 mod fdtbl;
 mod ipc;
 mod memory;
@@ -142,6 +143,7 @@ fn main() {
     tests.insert("uds_dgram_msghdr", uds::dgram_msghdr_tests::run_all);
     tests.insert("uds_stream_msghdr", uds::stream_msghdr_tests::run_all);
     tests.insert("fdtbl", fdtbl::run_all);
+    tests.insert("cap_rights", cap_rights::run_all);
 
     benches.insert("getppid_bench", proc::getppid_bench);
     benches.insert("simple_file_io_bench", ipc::simple_file_io_bench);
