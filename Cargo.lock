@@ -224,7 +224,7 @@ dependencies = [
 [[package]]
 name = "redox_syscall"
 version = "0.10.1"
-source = "git+https://gitlab.redox-os.org/Ibuki.O/kernel.git?branch=fdtype#6abd55448bbe246f5b80257b51cd98da55cedc1e"
+source = "git+https://gitlab.redox-os.org/Ibuki.O/kernel.git?branch=fdtype#c903f54cb0b6fb653a423ff303bfbd217fffa62b"
 dependencies = [
  "bitflags 2.13.1",
 ]

@@ -1,34 +1,52 @@
 use libredox::error::{Error, Result};
 use libredox::Fd;
+use syscall::data::TypedCapRights;
 use syscall::error::EPERM;
 use syscall::flag::{CapRights, F_GETCAP, F_SETCAP};
 
-fn get_caps(fd: usize) -> Result<CapRights> {
-    let mut caps = CapRights::empty();
-    libredox::call::fcntl(fd, F_GETCAP, (&mut caps as *mut CapRights) as usize)?;
+fn get_typed_caps(fd: usize) -> Result<TypedCapRights> {
+    let mut caps = TypedCapRights::default();
+    libredox::call::fcntl(fd, F_GETCAP, (&mut caps as *mut TypedCapRights) as usize)?;
     Ok(caps)
 }
 
-fn set_caps(fd: usize, caps: CapRights) -> Result<()> {
-    libredox::call::fcntl(fd, F_SETCAP, (&caps as *const CapRights) as usize)?;
+fn get_caps(fd: usize) -> Result<CapRights> {
+    Ok(get_typed_caps(fd)?.rights)
+}
+
+fn set_caps(fd: usize, caps: &TypedCapRights) -> Result<()> {
+    libredox::call::fcntl(fd, F_SETCAP, (caps as *const TypedCapRights) as usize)?;
     Ok(())
 }
 
 fn without_right(fd: usize, required: CapRights, name: &str) -> Fd {
-    let original = get_caps(fd).expect("F_GETCAP failed");
+    let original = get_typed_caps(fd).expect("F_GETCAP failed");
     assert!(
-        original.contains(required),
-        "{name}: missing initial right {required:?}: {original:?}"
+        original.rights.contains(required),
+        "{name}: missing initial right {required:?}: {:?}",
+        original.rights,
     );
 
     let restricted = Fd::new(libredox::call::dup(fd, &[]).expect("dup failed"));
-    let expected = original & !required;
-    set_caps(restricted.raw(), expected).expect("F_SETCAP failed");
+    let duplicated = get_typed_caps(restricted.raw()).expect("F_GETCAP on dup failed");
     assert_eq!(
-        get_caps(restricted.raw()).expect("F_GETCAP after F_SETCAP failed"),
-        expected
+        duplicated.fd_type, original.fd_type,
+        "{name}: duplicated FD type changed"
     );
-    assert_eq!(get_caps(fd).expect("F_GETCAP on original failed"), original);
+
+    let expected = TypedCapRights {
+        fd_type: original.fd_type,
+        rights: original.rights & !required,
+    };
+    set_caps(restricted.raw(), &expected).expect("F_SETCAP failed");
+
+    let actual = get_typed_caps(restricted.raw()).expect("F_GETCAP after F_SETCAP failed");
+    assert_eq!(actual.fd_type, expected.fd_type, "{name}: FD type changed");
+    assert_eq!(actual.rights, expected.rights, "{name}: unexpected rights");
+
+    let parent = get_typed_caps(fd).expect("F_GETCAP on original failed");
+    assert_eq!(parent.fd_type, original.fd_type);
+    assert_eq!(parent.rights, original.rights);
     restricted
 }
 
